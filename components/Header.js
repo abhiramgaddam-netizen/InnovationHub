@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROLES } from "@/lib/content";
@@ -11,10 +11,30 @@ const NAV = [["/", "Home"], ["/news", "News", "news"], ["/tools", "Tools", "tool
 
 export default function Header() {
   const path = usePathname();
-  const { cfg, me, hidden, role, setRole, loadNews, scanning, setAuthMode, signOut, nudge } = useHub();
+  const { cfg, me, hidden, role, setRole, loadNews, scanning, setAuthMode, signOut, nudge, inbox, openInbox, setInboxTab } = useHub();
   const [menu, setMenu] = useState(false);
 
   useEffect(() => setMenu(false), [path]);
+
+  // Keep the current page's item in view when the nav is scrolled, and let the mouse wheel scroll it sideways
+  const tabs = useRef(null);
+  useEffect(() => {
+    const nav = tabs.current, on = nav?.querySelector(".active");
+    if (!on) return;
+    const n = nav.getBoundingClientRect(), a = on.getBoundingClientRect();
+    if (a.left < n.left) nav.scrollLeft -= n.left - a.left;
+    else if (a.right > n.right) nav.scrollLeft += a.right - n.right;
+  }, [path, hidden, me]);
+  useEffect(() => {
+    const nav = tabs.current;
+    const wheel = (e) => {
+      if (!e.deltaY || e.shiftKey || nav.scrollWidth <= nav.clientWidth) return;
+      e.preventDefault();
+      nav.scrollLeft += e.deltaY;
+    };
+    nav.addEventListener("wheel", wheel, { passive: false });
+    return () => nav.removeEventListener("wheel", wheel);
+  }, []);
   useEffect(() => {
     const close = (e) => { if (!e.target.closest("#account")) setMenu(false); };
     document.addEventListener("click", close);
@@ -29,12 +49,17 @@ export default function Header() {
           <span className="logo"><span className="core" /><span className="ring" /></span>
           <span className="name"><span className="co">Tecnics</span> AI Innovation Hub</span>
         </Link>
-        <nav className="tabs">
+        <nav className="tabs" ref={tabs}>
           {NAV.filter(([, , sec]) => !sec || !hidden.has(sec)).map(([href, label]) => (
             <Link key={href} href={href} className={path === href ? "active" : ""}>{label}</Link>
           ))}
         </nav>
         <button className="icon-btn" id="refreshBtn" title="Get the latest news" onClick={() => loadNews(true)}>⟳</button>
+        {me && (
+          <button className="icon-btn bell" onClick={openInbox} title="Notifications" aria-label={`Notifications, ${inbox.unread} new`}>
+            🔔{inbox.unread > 0 && <span className="badge">{inbox.unread > 99 ? "99+" : inbox.unread}</span>}
+          </button>
+        )}
         <div className="account" id="account">
           {cfg.enabled && !me && <button className={`btn ms ${nudge ? "nudge" : ""}`} onClick={() => setAuthMode("signin")}>👤 Sign in</button>}
           {cfg.enabled && me && <>
@@ -46,6 +71,7 @@ export default function Header() {
               <div className="menu">
                 <div className="menu-who"><b>{me.name}</b><span>{me.email}</span>{me.isAdmin && <span className="admin-tag">Admin</span>}</div>
                 <Link href="/profile">👤 My profile & settings</Link>
+                <button onClick={() => { setMenu(false); setInboxTab("received"); }}>📥 Shared with me</button>
                 <Link href="/share">🚀 My tools</Link>
                 {!hidden.has("prompts") && <Link href="/prompts">⚡ Prompts</Link>}
                 {!hidden.has("digest") && <Link href="/digest">🗞️ Weekly digest</Link>}

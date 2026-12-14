@@ -63,6 +63,7 @@ export default function Drawer() {
       <div className="d-acts">
         <a className="btn primary" href={safeUrl(t.url)} target="_blank" rel="noopener" onClick={() => h.recordView(t.id)}>Open ↗</a>
         <button className={`btn ${comm.liked.has(t.id) ? "liked" : "ghost"}`} onClick={() => h.toggleLike(t.id)}>♥ {comm.liked.has(t.id) ? "Liked" : "Like"}</button>
+        {t.status !== "hidden" && <button className="btn ghost" onClick={() => { close(); h.shareTool(t); }}>📤 Share with colleagues</button>}
         <button className="btn ghost" onClick={() => h.setPref(t.id, "pinned")}>📌 {pref === "pinned" ? "Unpin" : "Pin"}</button>
         <button className="btn ghost" onClick={() => h.setPref(t.id, "hidden")}>{pref === "hidden" ? "↩ Show again" : "✕ Hide for me"}</button>
       </div>

@@ -9,6 +9,17 @@ import { CURATED } from "./util";
 const Ctx = createContext(null);
 export const useHub = () => useContext(Ctx);
 const EMPTY = { tools: [], stats: {}, liked: new Set(), prefs: {} };
+const NO_INBOX = { items: [], unread: 0, muted: [] };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Who is signed in, as far as the browser already knows. Shown until the server sends the real profile.
+function quickProfile(user) {
+  const m = user.user_metadata || {};
+  let known = null;
+  try { known = JSON.parse(localStorage.getItem("hub-me")); } catch {}
+  const name = (known?.id === user.id && known.name) || m.full_name || user.email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return { id: user.id, email: user.email, name, dept: "", role: "all", interests: [], hiddenSections: [], onboarded: true, loading: true };
+}
 
 export default function HubProvider({ children }) {
   const router = useRouter();
@@ -25,6 +36,9 @@ export default function HubProvider({ children }) {
   const [lbRange, setLbRange] = useState("30d");
   const [authMode, setAuthMode] = useState(null); // null | signin | signup | forgot | reset
   const [drawerId, setDrawerId] = useState(null);
+  const [inbox, setInbox] = useState(NO_INBOX);
+  const [inboxTab, setInboxTab] = useState(null); // null | all | received | sent
+  const [sharing, setSharing] = useState(null); // the course, tool or agent being shared, {} to pick one
   const [editing, setEditing] = useState(null);
   const [message, setMessage] = useState("");
   const [nudge, setNudge] = useState(false);
@@ -90,19 +104,28 @@ export default function HubProvider({ children }) {
       if (!c?.enabled) { setCfg((x) => ({ ...x, ready: true })); setAuthReady(true); return; }
       const client = createClient(c.supabaseUrl, c.anonKey, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } });
       sb.current = client;
-      setCfg({ enabled: true, interests: c.interests || [], domains: c.domains || [], ready: true });
+      setCfg({ enabled: true, interests: c.interests || [], domains: c.domains || [], email: Boolean(c.email), ready: true });
 
-      const onSession = async () => {
+      let run = 0; // a newer sign-in or sign-out makes older answers irrelevant
+      const onSession = async (user) => {
+        const mine = ++run;
+        setMe(user ? quickProfile(user) : null); // show the name right away
         if (/[?&](code|error)=/.test(location.search)) {
           const err = new URLSearchParams(location.search).get("error_description");
           history.replaceState(null, "", location.pathname);
           if (err) toast(err, 6000);
         }
-        let person = null;
-        try { person = await api("/api/me"); } catch (e) {
-          if (/company account/.test(e.message)) client.auth.signOut();
+        let person = null, problem = "";
+        for (let i = 0; user && !person && i < 3; i++) {
+          if (i) await wait(1000 * i); // right after sign-in the first answer can be empty or fail, so try again
+          try { person = await api("/api/me"); problem = "please sign in again."; } catch (e) { problem = e.message; }
+          if (mine !== run) return;
+          if (/company account/.test(problem)) break;
+        }
+        if (user && !person) {
           // never fail silently: signed in, but the server couldn't load the profile
-          toast(/company account/.test(e.message) ? e.message : "Signed in, but your profile couldn't load: " + e.message, 8000);
+          if (/company account/.test(problem)) client.auth.signOut();
+          toast(/company account/.test(problem) ? problem : "Signed in, but your profile couldn't load: " + problem, 8000);
         }
         setMe(person);
         setAuthReady(true);
@@ -120,13 +143,55 @@ export default function HubProvider({ children }) {
         const uid = session?.user?.id || null;
         if (ev === "TOKEN_REFRESHED" || uid === last) return;
         last = uid;
-        setTimeout(onSession, 0);
+        setTimeout(() => onSession(session?.user), 0);
       });
       setInterval(() => loadCommunity(), 5 * 60 * 1000);
     })();
   }, [api, loadCommunity, loadNews, router, saveRole, toast]);
 
   useEffect(() => { if (cfg.enabled) loadLeaderboard(lbRange); }, [cfg.enabled, lbRange, loadLeaderboard, me]);
+
+  // remember the name, so the next visit shows the right one straight away
+  useEffect(() => { if (me && !me.loading) localStorage.setItem("hub-me", JSON.stringify({ id: me.id, name: me.name })); }, [me]);
+
+  // notifications: on sign-in, every minute while the tab is visible, and when coming back to it
+  const myId = me && !me.loading ? me.id : null;
+  const loadInbox = useCallback(async () => {
+    try { setInbox(await api("/api/notifications")); } catch (e) { console.warn(e.message); }
+  }, [api]);
+  useEffect(() => {
+    if (!myId) { setInbox(NO_INBOX); setInboxTab(null); setSharing(null); return; }
+    const check = () => { if (document.visibilityState === "visible") loadInbox(); };
+    check();
+    const t = setInterval(check, 60 * 1000);
+    document.addEventListener("visibilitychange", check);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", check); };
+  }, [myId, loadInbox]);
+
+  // links in emails look like /?inbox=received
+  useEffect(() => {
+    if (!authReady) return;
+    const tab = new URLSearchParams(location.search).get("inbox");
+    if (!["received", "sent"].includes(tab)) return;
+    if (!myId) { setAuthMode("signin"); return; }
+    history.replaceState(null, "", location.pathname);
+    setInboxTab(tab);
+  }, [authReady, myId]);
+
+  const openInbox = () => {
+    setInboxTab("all");
+    const newest = inbox.items[0]?.id;
+    if (!inbox.unread || !newest) return;
+    setInbox((x) => ({ ...x, unread: 0 })); // the new ones stay highlighted until the next refresh
+    api("/api/notifications", { method: "PUT", body: { readUpTo: newest } }).catch((e) => toast(e.message));
+  };
+  const setMuted = async (what, off) => {
+    const old = inbox.muted, muted = off ? [...old, what] : old.filter((x) => x !== what);
+    setInbox((x) => ({ ...x, muted }));
+    try { await api("/api/notifications", { method: "PUT", body: { muted } }); } catch (e) { setInbox((x) => ({ ...x, muted: old })); toast(e.message, 6000); }
+  };
+  const shareWith = (item) => { if (signedIn("share with colleagues")) setSharing(item); }; // { kind, title, url }
+  const shareTool = (t) => shareWith({ kind: t.kind === "agent" ? "agent" : "tool", title: t.name, url: t.url });
 
   const setRole = (r) => {
     saveRole(r);
@@ -223,6 +288,7 @@ export default function HubProvider({ children }) {
     lb, lbRange, setLbRange, loadLeaderboard, loadCommunity,
     hidden: new Set(me?.hiddenSections || []),
     authMode, setAuthMode, drawerId, setDrawerId, editing, setEditing, message, toast, nudge,
+    inbox, inboxTab, setInboxTab, openInbox, setMuted, sharing, setSharing, shareWith, shareTool,
     signOut, signedIn, toggleLike, setPref, recordView, deleteTool, editTool,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

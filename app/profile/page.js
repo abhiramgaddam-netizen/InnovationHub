@@ -32,8 +32,9 @@ export default function Profile() {
     <div className="wrap narrow">
       <div className="page-h"><h1>👤 My profile & settings</h1><p>Your role, interests and the sections you see. Changes apply right away.</p></div>
       {authReady && !me && <div className="callout" id="pfOut"><p><b>Sign in</b> to see your profile and settings.</p><button className="btn primary" onClick={() => setAuthMode("signin")}>Sign in</button></div>}
+      {me?.loading && <div className="loading"><div className="spinner" />Loading your profile…</div>}
       {me && !me.onboarded && <div className="callout" id="pfWelcome"><p><b>Welcome!</b> Pick your role and the sections you want, then click <b>Save changes</b>. The hub is then set up for you.</p></div>}
-      {me && <div className="pf-layout">
+      {me && !me.loading && <div className="pf-layout">
         <form className="box pf-form" key={me.id} onSubmit={save} autoComplete="off">
           <h3>About you</h3>
           <div className="two">

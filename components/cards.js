@@ -36,14 +36,19 @@ export function NewsCard({ n }) {
 }
 
 export function CourseCard({ c }) {
+  const { cfg, shareWith } = useHub();
   return (
-    <a className="card course reveal" href={safeUrl(c.url)} {...ext}>
+    <div className="card course reveal" onClick={(e) => e.target.closest("a,button") || window.open(safeUrl(c.url), "_blank", "noopener")}>
       <div className="top-row"><Logo url={c.url} fallback="🎓" /><span className={`lvl ${lvlClass(c.level)}`}>{c.level}</span></div>
-      <h3>{c.title}</h3>
+      <h3><a href={safeUrl(c.url)} {...ext}>{c.title}</a></h3>
       <span className="by">{c.by} · Free to learn</span>
       <p>{c.what}</p>
       {c.cert && <span className={`cert ${/^free/i.test(c.cert) ? "cert-free" : ""}`}>🎓 {c.cert}</span>}
-    </a>
+      <div className="tfoot">
+        {cfg.enabled && <button className="stat-btn" onClick={() => shareWith({ kind: "course", title: c.title, url: c.url })}>↗ Share with colleagues</button>}
+        <a className="go" href={safeUrl(c.url)} {...ext}>Open ↗</a>
+      </div>
+    </div>
   );
 }
 export function CourseRow({ c }) {
@@ -68,7 +73,7 @@ export function PromptCard({ p, featured = false }) {
 }
 
 export function ToolCard({ t }) {
-  const { cfg, comm, toggleLike, setPref, setDrawerId, recordView } = useHub();
+  const { cfg, comm, toggleLike, setPref, setDrawerId, recordView, shareTool } = useHub();
   const s = comm.stats[t.id] || {}, pref = comm.prefs[t.id];
   // clicking the card body opens details and comments (or the link when accounts are off)
   const open = (e) => {
@@ -85,6 +90,7 @@ export function ToolCard({ t }) {
         </div>
         {cfg.enabled && (
           <div className="tacts">
+            {t.status !== "hidden" && <button className="ic" onClick={() => shareTool(t)} title="Share with colleagues" aria-label="Share with colleagues">📤</button>}
             <button className={`ic ${pref === "pinned" ? "on" : ""}`} onClick={() => setPref(t.id, "pinned")} title={pref === "pinned" ? "Unpin" : "Pin to the top of my list"}>📌</button>
             <button className="ic" onClick={() => setPref(t.id, "hidden")} title={pref === "hidden" ? "Show this tool again" : "Not for me: hide this tool"}>{pref === "hidden" ? "↩" : "✕"}</button>
           </div>
@@ -130,6 +136,6 @@ export const Chips = ({ type, name, options, checked }) => (
 );
 export const Pills = ({ options, value, onChange }) => (
   <div className="pills">
-    {options.map(([v, label]) => <button key={v} className={`pill ${value === v ? "on" : ""}`} onClick={() => onChange(v)}>{label}</button>)}
+    {options.map(([v, label]) => <button type="button" key={v} className={`pill ${value === v ? "on" : ""}`} onClick={() => onChange(v)}>{label}</button>)}
   </div>
 );

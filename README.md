@@ -43,6 +43,11 @@ Vercel's free Hobby plan is for personal, non-commercial projects. Check that th
 ## Personalization and community
 People create an account with their work email and a password. On the same form they pick their role and interests, and untick any sections they don't need (News, Tools, Open source, Courses, Prompts, Benchmarks, Digest, Leaderboard). Unticked sections disappear from the menu and the Home page. All of this can be changed later from the profile menu. With accounts switched on, the "I work in" role bar is gone from the header. People can also pin (📌) or hide (✕) any tool, and the Tools and Home pages put pinned tools first, then tools for their role and interests. Data is stored in a free Supabase database. See **[db/SETUP.md](db/SETUP.md)** to switch it on. Without it, the hub works as before.
 
+## Notifications and sharing with colleagues
+The 🔔 in the header shows a red count of new notifications and opens a sidebar. Anyone signed in can share a course (**Learn → Share with colleagues**) with one or more people. They mark it as completed, and the person who shared it verifies it or sends it back. Tools and agents can be sent the same way (📤 on any tool, or **🔔 → Shared by me**), with nothing to complete. Each person can switch off course, tool or email notifications in the sidebar.
+
+Emails are optional: set `BREVO_API_KEY` and `MAIL_FROM` (see `.env.example`). They show the sender's name, and replies go to the sender's own address.
+
 ## Add your own tools, courses, prompts or projects
 Tools, courses and prompts: edit `lib/content.js`. Open-source projects: add a line to `lib/opensource.json` (just the GitHub `owner/repo`, a group and a one-line "use it for"). Each entry is one line, tagged with roles: `all`, `dev`, `mgmt`, `mkt`, `sales`. Then refresh the browser.
 

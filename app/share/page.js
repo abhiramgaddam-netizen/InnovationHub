@@ -63,7 +63,7 @@ export default function Share() {
                 <div className="card mytool" key={x.id}>
                   <div className="tool-h"><Logo url={x.url} fallback={x.name[0]} /><div className="tname"><h3>{x.name}</h3><span className={`kind k-${x.kind}`}>{KIND_ICON[x.kind]} {KIND_LABEL[x.kind]}</span>{x.status === "hidden" && <span className="warn"> hidden by admin</span>}</div></div>
                   <div className="tfoot"><span className="stat-btn plain">♥ {s.likes || 0}</span><span className="stat-btn plain">💬 {s.comments || 0}</span><span className="stat-btn plain">👁 {s.views || 0}</span>
-                    <span className="grow" /><button className="link" onClick={() => h.setDrawerId(x.id)}>View</button><button className="link" onClick={() => setEditing(x.id)}>Edit</button><button className="link danger" onClick={() => h.deleteTool(x.id)}>Delete</button></div>
+                    <span className="grow" />{x.status !== "hidden" && <button className="link" onClick={() => h.shareTool(x)}>Send to people</button>}<button className="link" onClick={() => h.setDrawerId(x.id)}>View</button><button className="link" onClick={() => setEditing(x.id)}>Edit</button><button className="link danger" onClick={() => h.deleteTool(x.id)}>Delete</button></div>
                 </div>
               );
             }) : <p className="muted">You haven&apos;t shared anything yet. Your tools will show up here with their likes, comments and views.</p>}
