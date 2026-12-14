@@ -1,0 +1,222 @@
+[
+  {
+    "repo": "anomalyco/opencode",
+    "group": "AI coding tools",
+    "use": "Open-source coding agent for the terminal (like Claude Code), works with 75+ model providers including local models."
+  },
+  {
+    "repo": "MoonshotAI/kimi-cli",
+    "group": "AI coding tools",
+    "use": "Kimi Code CLI from Moonshot AI: a terminal coding agent powered by the Kimi models."
+  },
+  {
+    "repo": "google-gemini/gemini-cli",
+    "group": "AI coding tools",
+    "use": "Google's open-source terminal agent for Gemini, with a generous free tier."
+  },
+  {
+    "repo": "openai/codex",
+    "group": "AI coding tools",
+    "use": "OpenAI's open-source Codex CLI: a lightweight coding agent that runs in your terminal."
+  },
+  {
+    "repo": "QwenLM/qwen-code",
+    "group": "AI coding tools",
+    "use": "Terminal coding agent tuned for Alibaba's open Qwen coder models."
+  },
+  {
+    "repo": "charmbracelet/crush",
+    "group": "AI coding tools",
+    "use": "Polished terminal coding agent from Charm that works with many models and MCP."
+  },
+  {
+    "repo": "Kilo-Org/kilocode",
+    "group": "AI coding tools",
+    "use": "Open-source AI coding agent for VS Code and JetBrains, with access to 400+ models."
+  },
+  {
+    "repo": "RooCodeInc/Roo-Code",
+    "group": "AI coding tools",
+    "use": "A whole dev team of AI agents (code, architect, debug) inside VS Code."
+  },
+  {
+    "repo": "aaif-goose/goose",
+    "group": "AI coding tools",
+    "use": "Extensible on-machine AI agent that can build projects, run code and use MCP tools."
+  },
+  {
+    "repo": "zed-industries/zed",
+    "group": "AI coding tools",
+    "use": "Very fast open-source code editor with built-in AI agents and collaboration."
+  },
+  {
+    "repo": "OpenHands/OpenHands",
+    "group": "AI coding tools",
+    "use": "Open-source AI software engineer that can write code, run commands and fix issues."
+  },
+  {
+    "repo": "cline/cline",
+    "group": "AI coding tools",
+    "use": "Autonomous coding agent inside VS Code that edits files and runs commands."
+  },
+  {
+    "repo": "Aider-AI/aider",
+    "group": "AI coding tools",
+    "use": "AI pair programming in your terminal, works with your git repo."
+  },
+  {
+    "repo": "langgenius/dify",
+    "group": "Build AI apps",
+    "use": "Build chatbots, RAG apps and AI workflows visually, then ship them as APIs. Self-hostable."
+  },
+  {
+    "repo": "LibreChat-AI/LibreChat",
+    "group": "Build AI apps",
+    "use": "Your own private ChatGPT-style chat for the company, connected to any model (OpenAI, Claude, local)."
+  },
+  {
+    "repo": "open-webui/open-webui",
+    "group": "Build AI apps",
+    "use": "Polished self-hosted chat UI for Ollama and OpenAI-compatible models, with docs and RAG built in."
+  },
+  {
+    "repo": "Mintplex-Labs/anything-llm",
+    "group": "Build AI apps",
+    "use": "All-in-one desktop or server app: chat with your documents privately, no code needed."
+  },
+  {
+    "repo": "lobehub/lobehub",
+    "group": "Build AI apps",
+    "use": "Modern open-source chat app with plugins, agents and multi-model support."
+  },
+  {
+    "repo": "n8n-io/n8n",
+    "group": "Automation & low-code",
+    "use": "Workflow automation (like Zapier) with AI agents. Connects 400+ apps. Self-hostable."
+  },
+  {
+    "repo": "langflow-ai/langflow",
+    "group": "Automation & low-code",
+    "use": "Drag-and-drop builder for AI agents and RAG pipelines, exportable as an API."
+  },
+  {
+    "repo": "FlowiseAI/Flowise",
+    "group": "Automation & low-code",
+    "use": "Visual builder to create LLM chatflows and agents without writing code."
+  },
+  {
+    "repo": "langchain-ai/langchain",
+    "group": "Agent frameworks",
+    "use": "The most popular framework for building LLM apps in Python and JavaScript."
+  },
+  {
+    "repo": "langchain-ai/langgraph",
+    "group": "Agent frameworks",
+    "use": "Build reliable, stateful multi-step agents as graphs."
+  },
+  {
+    "repo": "crewAIInc/crewAI",
+    "group": "Agent frameworks",
+    "use": "Create teams of AI agents with roles that work together on tasks."
+  },
+  {
+    "repo": "microsoft/autogen",
+    "group": "Agent frameworks",
+    "use": "Microsoft's framework for multi-agent conversations and workflows."
+  },
+  {
+    "repo": "pydantic/pydantic-ai",
+    "group": "Agent frameworks",
+    "use": "Type-safe Python agent framework from the Pydantic team."
+  },
+  {
+    "repo": "vercel/ai",
+    "group": "Agent frameworks",
+    "use": "TypeScript AI SDK for building chat and AI features in React and Next.js apps."
+  },
+  {
+    "repo": "modelcontextprotocol/servers",
+    "group": "Agent frameworks",
+    "use": "Ready-made MCP servers to connect AI assistants to GitHub, Slack, databases and files."
+  },
+  {
+    "repo": "run-llama/llama_index",
+    "group": "RAG & data",
+    "use": "Connect LLMs to your company data: indexing, retrieval and document agents."
+  },
+  {
+    "repo": "infiniflow/ragflow",
+    "group": "RAG & data",
+    "use": "RAG engine with deep document understanding (PDFs, tables, scans)."
+  },
+  {
+    "repo": "docling-project/docling",
+    "group": "RAG & data",
+    "use": "Convert PDFs, Word and slides into clean text and tables for AI."
+  },
+  {
+    "repo": "unclecode/crawl4ai",
+    "group": "RAG & data",
+    "use": "Fast web crawler that turns websites into LLM-ready markdown."
+  },
+  {
+    "repo": "firecrawl/firecrawl",
+    "group": "RAG & data",
+    "use": "Scrape and crawl websites into clean data for AI apps."
+  },
+  {
+    "repo": "chroma-core/chroma",
+    "group": "RAG & data",
+    "use": "Simple open-source vector database for embeddings and semantic search."
+  },
+  {
+    "repo": "qdrant/qdrant",
+    "group": "RAG & data",
+    "use": "High-performance vector database for production search and RAG."
+  },
+  {
+    "repo": "ollama/ollama",
+    "group": "Run models",
+    "use": "Run Llama, Qwen, Gemma and more on your own machine with one command."
+  },
+  {
+    "repo": "ggml-org/llama.cpp",
+    "group": "Run models",
+    "use": "Fast LLM inference on CPUs and laptops. Powers many local AI tools."
+  },
+  {
+    "repo": "vllm-project/vllm",
+    "group": "Run models",
+    "use": "High-throughput model serving for production GPUs."
+  },
+  {
+    "repo": "BerriAI/litellm",
+    "group": "Run models",
+    "use": "One OpenAI-style API and gateway for 100+ model providers, with cost tracking."
+  },
+  {
+    "repo": "mudler/LocalAI",
+    "group": "Run models",
+    "use": "Drop-in, self-hosted replacement for the OpenAI API, runs on CPU."
+  },
+  {
+    "repo": "langfuse/langfuse",
+    "group": "Monitor & test",
+    "use": "Trace, monitor and evaluate LLM apps in production."
+  },
+  {
+    "repo": "promptfoo/promptfoo",
+    "group": "Monitor & test",
+    "use": "Test prompts and models, and red-team AI apps for security issues."
+  },
+  {
+    "repo": "Comfy-Org/ComfyUI",
+    "group": "Images & voice",
+    "use": "Node-based tool to build image and video generation workflows."
+  },
+  {
+    "repo": "openai/whisper",
+    "group": "Images & voice",
+    "use": "Accurate open-source speech-to-text in many languages."
+  }
+]

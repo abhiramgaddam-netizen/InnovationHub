@@ -2,13 +2,29 @@
 
 A single place for everyone in the company to follow AI: live news, free tools, free courses and ready-to-use prompts. Pick your role (Developers, Management, Marketing, Sales or Everyone) and every page shows what's relevant to you.
 
-## Run
+## Run on your PC
 Double-click `start.bat`, or run:
 ```
 npm install
-npm start        # open http://localhost:3000
+npm run dev      # open http://localhost:3000
 ```
-To share it on the office network, colleagues can open `http://<your-computer-ip>:3000`.
+
+## Put it on Vercel
+1. Push this folder to a GitHub repository. `.env` and `legacy/` are already left out by `.gitignore`.
+2. In Vercel: **Add New → Project**, import the repository and keep the detected **Next.js** settings.
+3. Under **Environment Variables**, add the values from your `.env`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ALLOWED_EMAIL_DOMAINS`. Also add `GITHUB_TOKEN` (GitHub limits shared servers without one) and any AI model keys.
+4. **Deploy**. Then in Supabase, open **Authentication → URL Configuration** and set the Site URL and Redirect URLs to your Vercel address, so password-reset links work.
+
+Vercel's free Hobby plan is for personal, non-commercial projects. Check that this is allowed for a company tool, or use the Pro plan.
+
+## Where things are
+| Folder | What's in it |
+|---|---|
+| `app/` | Pages (one folder per page) and API routes (`app/api/`) |
+| `components/` | Header, cards, sign-in window, tool drawer and shared state |
+| `lib/` | Server logic (news, benchmarks, accounts) and curated content |
+| `db/` | Database setup and migrations |
+| `legacy/` | The earlier plain-JavaScript version, kept for reference. Delete it when you're happy |
 
 ## Pages
 | Page | What it does |
@@ -28,15 +44,15 @@ To share it on the office network, colleagues can open `http://<your-computer-ip
 People create an account with their work email and a password. On the same form they pick their role and interests, and untick any sections they don't need (News, Tools, Open source, Courses, Prompts, Benchmarks, Digest, Leaderboard). Unticked sections disappear from the menu and the Home page. All of this can be changed later from the profile menu. With accounts switched on, the "I work in" role bar is gone from the header. People can also pin (📌) or hide (✕) any tool, and the Tools and Home pages put pinned tools first, then tools for their role and interests. Data is stored in a free Supabase database. See **[db/SETUP.md](db/SETUP.md)** to switch it on. Without it, the hub works as before.
 
 ## Add your own tools, courses, prompts or projects
-Tools, courses and prompts: edit `public/content.js`. Open-source projects: add a line to `public/opensource.json` (just the GitHub `owner/repo`, a group and a one-line "use it for"). Each entry is one line, tagged with roles: `all`, `dev`, `mgmt`, `mkt`, `sales`. Then refresh the browser.
+Tools, courses and prompts: edit `lib/content.js`. Open-source projects: add a line to `lib/opensource.json` (just the GitHub `owner/repo`, a group and a one-line "use it for"). Each entry is one line, tagged with roles: `all`, `dev`, `mgmt`, `mkt`, `sales`. Then refresh the browser.
 
 ## AI model for the Weekly Digest (optional)
 Copy `.env.example` to `.env` and choose a provider: Groq or OpenRouter (free keys, open-source models like Llama and Qwen), Together, a local Ollama, or any OpenAI-compatible endpoint. Restart the app. Without a model, the hub writes a simpler summary itself.
 
 ## How it works
-1. **Collect:** every 15 minutes (benchmarks every 6 hours, GitHub stats every 12 hours) the server reads company blogs (OpenAI, Google, DeepMind, NVIDIA, AWS, Hugging Face), tech news (TechCrunch, The Verge, MIT Tech Review, Ars Technica), arXiv, Hacker News, Product Hunt, Hugging Face and GitHub.
+1. **Collect:** the server reads company blogs (OpenAI, Google, DeepMind, NVIDIA, AWS, Hugging Face), tech news (TechCrunch, The Verge, MIT Tech Review, Ars Technica), arXiv, Hacker News, Product Hunt, Hugging Face and GitHub when someone visits and the cached copy is old (news 15 minutes, benchmarks 6 hours, GitHub stats 12 hours).
 2. **Clean:** keeps AI items from the last 30 days, removes duplicates, filters out unsafe content.
 3. **Sort:** tags each story (Models / Tools / Research / Business) and ranks it by how new, popular and official it is.
 4. **Show:** the dashboard filters everything by the reader's role.
 
-Node.js server, no database, free public data only. The last scan is saved in `data/cache.json`, so the hub still works offline.
+Built with Next.js (React) and Supabase.
